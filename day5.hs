@@ -3,7 +3,6 @@ import Data.List (nub)
 import Data.Maybe (fromJust)
 import Data.Set (Set)
 import Data.Set qualified as Set
-import Debug.Trace (trace, traceShowId, traceShowWith)
 import Numeric (showOct)
 
 data Instruction
