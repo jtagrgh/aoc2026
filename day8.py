@@ -1,6 +1,9 @@
-seed = "hrcqnwdf"
-pass_start = 1454
-pass_length = 16
+with open('day8.in') as f:
+    lines = f.readlines()
+
+seed = lines[0].split()[-1]
+pass_start = int(lines[1].split()[-1])
+pass_length = int(lines[2].split()[-1])
 
 def find_pw(big=0):
     real_start = big + pass_start
