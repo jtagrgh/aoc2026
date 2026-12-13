@@ -1,4 +1,11 @@
+{- cabal:
+build-depends: base, containers
+default-language: GHC2021
+-}
+
+import Data.List (nub, sort)
 import Data.Map.Strict qualified as M
+import Data.Maybe (mapMaybe)
 
 type Grid a = (M.Map (Int, Int) a)
 
@@ -31,10 +38,31 @@ toGrid rows =
         (c, ch) <- zip [0 ..] row
     ]
 
-main :: IO ()
+parse input = (grid, width)
+  where
+    grid = M.map (== '#') (toGrid $ lines input)
+    width = length $ takeWhile (/= '\n') input
+
+part1 (grid, width) = countSquares grid width
+
+checkSq grid (x, y) len r =
+  if all (\pos -> M.findWithDefault False pos grid) corners
+    then Just corners
+    else Nothing
+  where
+    tl = (x + r, y)
+    tr = (x + len, y + r)
+    br = (x + len - r, y + len)
+    bl = (x, y + len - r)
+    corners = sort [tl, tr, br, bl]
+
+cntSqs grid width = length $ nub $ concatMap corners (M.keys grid)
+  where
+    corners pos = concatMap (sqs pos) [1 .. width]
+    sqs pos len = filter (not . null) $ mapMaybe (checkSq grid pos len) [0 .. len]
+
+part2 (grid, width) = cntSqs grid width
+
 main = do
-  contents <- readFile "day3.in"
-  let width = length $ takeWhile (/= '\n') contents
-      grid :: Grid Bool = M.map (== '#') (toGrid $ lines contents)
-      total = countSquares grid width
-  print total
+  args <- parse <$> readFile "day3.in"
+  print (part1 args, part2 args)
