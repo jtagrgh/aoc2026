@@ -1,71 +1,32 @@
-import Data.List (find)
-import Data.Maybe (fromJust)
-import Debug.Trace (traceShowId)
-import Text.Show (ShowS, showString)
+import Data.List (tails)
 
--- pass :: Int -> String -> String
--- pass min seed = go 0 seed
---   where
---     go :: Int -> ShowS -> ShowS
---     go n s =
---       if length s >= min
---         then s
---         else go (n + 1) (s . reverse (take n (drop (n - 1) s)))
-
-buildPass :: Int -> (String -> String) -> St  
-
--- pass :: Int -> String -> String
--- pass steps seed = go
---   where
---     go :: Int -> [String] -> [String]
---     go step xs = if step == steps then xs
---       else go (step + 1)  : stringAt step xs
-
-part1 :: String -> Int -> Int -> String
-part1 seed n len = take len (drop (n - 1) p)
+makePw :: String -> String
+makePw seed = pw
   where
-    p = pass (n + len) seed
+    chunks = zipWith (\i xs -> reverse (take i xs)) [1 ..] (tails pw)
+    pw = seed ++ concat chunks
 
-count :: Int -> String -> Char -> [Int]
-count n seed c = map snd $ filter ((==) c . fst) $ zip (pass n seed) [0 ..]
+parse input =
+  let [seed, start, len] = map (last . words) (lines input)
+   in (seed, read start, read len)
 
-diffs :: [Int] -> [Int]
-diffs xs = map (\(a, b) -> b - a) (zip xs (drop 1 xs))
-
-stepsToReach :: Int -> Int
-stepsToReach n = go 1 0
+placed seed max = go 0 (length seed)
   where
-    go m k = if k >= n then m else go (m + 1) (k + m)
+    go i n = if n >= max then (i, n) else go (i + 1) (n + i)
 
-gap :: Int -> [Int]
-gap m = go 1 m
+findPw big (seed, start, len) = take len $ drop pwStart chunk
   where
-    go k m = m + k : go (k + 1) (m + k)
+    realStart = start + big
+    (n, realLen) = placed seed realStart
+    pw = take (2 * n) $ makePw seed
+    chunk = reverse $ take n $ drop (n - 1) pw
+    chunkStart = realLen - n - 1
+    pwStart = (realStart - 1) - chunkStart
 
-passSteps :: Int -> String -> String
-passSteps maxN = go 1
-  where
-    go n s =
-      if n == maxN + 1
-        then s
-        else go (n + 1) (s ++ reverse (take n (drop (n - 1) s)))
+part1 = findPw 0
 
-takeLast :: Int -> [a] -> [a]
-takeLast n xs = drop (length xs - n) xs
+part2 = findPw 100000000000000
 
-nAtN :: Int -> String -> String
-nAtN n seed = takeLast n $ passSteps n seed
-
--- main :: IO ()
--- main = do
---   let seed = "abcde"
---       base = 100000000000000
---       magic = fst . fromJust $ find ((<=) base . snd) $ zip [1 ..] (gap 8)
---       [key] = drop (magic - 2) $ take (magic - 1) $ zip [1 ..] (gap 8)
---   print $ key
-
--- print $ length $ pass (base - snd key + 60 + fst key) seed
-
--- print $  zip [snd key ..] (nAtN (fst key) "abcde")
-
--- main = print $ drop (magic - 2) $ take magic $ zip [1 ..] (gap 8)
+main = do
+  args <- parse <$> readFile "day8.in"
+  print (part1 args, part2 args)
